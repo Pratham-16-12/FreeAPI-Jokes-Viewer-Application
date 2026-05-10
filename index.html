@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JokesHub — Random Jokes Viewer</title>
+    <meta
+      name="description"
+      content="Browse and explore hilarious random jokes from JokesHub. A fun, interactive jokes viewer built with the FreeAPI Jokes API."
+    />
+    <meta name="author" content="Pratham Bhardwaj" />
+    <meta property="og:title" content="JokesHub — Random Jokes Viewer" />
+    <meta
+      property="og:description"
+      content="Browse and explore hilarious random jokes from JokesHub."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Background blobs -->
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+    <div class="bg-blob blob-3"></div>
+
+    <!-- Header -->
+    <header class="header" id="header">
+      <div class="header-inner">
+        <div class="logo">
+          <span class="logo-icon">😂</span>
+          <span class="logo-text">JokesHub</span>
+        </div>
+        <div class="header-stats" id="headerStats">
+          <span class="stat-badge" id="totalJokesCount">
+            <span class="stat-dot"></span>
+            Loading...
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span>✨</span> Powered by FreeAPI.app
+        </div>
+        <h1 class="hero-title">
+          Life's Better<br />
+          <span class="gradient-text">With Laughter</span>
+        </h1>
+        <p class="hero-subtitle">
+          Dive into a universe of jokes. Browse, search, and share the funniest
+          moments — all in one place.
+        </p>
+
+        <!-- Search Bar -->
+        <div class="search-container" id="searchContainer">
+          <div class="search-wrapper">
+            <span class="search-icon">🔍</span>
+            <input
+              type="text"
+              id="searchInput"
+              class="search-input"
+              placeholder="Search jokes..."
+              autocomplete="off"
+            />
+            <button id="clearSearch" class="clear-btn" aria-label="Clear search" style="display:none">✕</button>
+          </div>
+        </div>
+
+        <!-- Filter Chips -->
+        <div class="filter-row" id="filterRow">
+          <button class="filter-chip active" data-filter="all" id="filterAll">All Jokes</button>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+
+      <!-- Toolbar -->
+      <div class="toolbar" id="toolbar">
+        <div class="toolbar-left">
+          <span class="results-text" id="resultsText">Loading jokes...</span>
+        </div>
+        <div class="toolbar-right">
+          <button class="view-btn active" id="viewGrid" aria-label="Grid view">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="11" y="1" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="1" y="11" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="11" y="11" width="6" height="6" rx="1.5" fill="currentColor"/></svg>
+          </button>
+          <button class="view-btn" id="viewList" aria-label="List view">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="1" y="2" width="16" height="3" rx="1.5" fill="currentColor"/><rect x="1" y="7.5" width="16" height="3" rx="1.5" fill="currentColor"/><rect x="1" y="13" width="16" height="3" rx="1.5" fill="currentColor"/></svg>
+          </button>
+          <button class="shuffle-btn" id="shuffleBtn">
+            <span>🔀</span> Shuffle
+          </button>
+        </div>
+      </div>
+
+      <!-- Skeleton / Loader -->
+      <div class="skeleton-grid" id="skeletonGrid">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+
+      <!-- Jokes Grid -->
+      <div class="jokes-grid" id="jokesGrid" style="display:none"></div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="emptyState" style="display:none">
+        <div class="empty-icon">🤔</div>
+        <h3>No jokes found</h3>
+        <p>Try adjusting your search or filter to find something funny!</p>
+        <button class="btn-primary" id="resetFilters">Reset Filters</button>
+      </div>
+
+      <!-- Error State -->
+      <div class="error-state" id="errorState" style="display:none">
+        <div class="error-icon">😵</div>
+        <h3>Oops! Something went wrong</h3>
+        <p id="errorMessage">Failed to fetch jokes. Please try again.</p>
+        <button class="btn-primary" id="retryBtn">Try Again</button>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination" id="pagination" style="display:none">
+        <button class="page-btn" id="prevBtn" disabled>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8L10 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Prev
+        </button>
+        <div class="page-numbers" id="pageNumbers"></div>
+        <button class="page-btn" id="nextBtn">
+          Next
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- Joke Detail Modal -->
+    <div class="modal-overlay" id="modalOverlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="modalJokeContent">
+      <div class="modal" id="modal">
+        <button class="modal-close" id="modalClose" aria-label="Close modal">✕</button>
+        <div class="modal-header">
+          <span class="modal-id" id="modalId"></span>
+        </div>
+        <div class="modal-body">
+          <div class="modal-quote-mark">"</div>
+          <p class="modal-joke-text" id="modalJokeContent"></p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-copy" id="copyBtn">
+            <span id="copyIcon">📋</span> Copy Joke
+          </button>
+          <button class="btn-share" id="shareBtn">
+            <span>🔗</span> Share
+          </button>
+          <button class="btn-next-joke" id="nextJokeBtn">
+            Next Joke <span>→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Footer -->
+    <footer class="footer" id="footer">
+      <div class="footer-inner">
+        <p>
+          Built with ❤️ by
+          <a href="https://prathamdev.in" target="_blank" rel="noopener noreferrer" id="authorLink">Pratham Bhardwaj</a>
+          · ChaiCode Web Dev Cohort 2026
+        </p>
+        <p class="footer-api">
+          Powered by
+          <a href="https://api.freeapi.app" target="_blank" rel="noopener noreferrer" id="freeApiLink">FreeAPI.app</a>
+        </p>
+      </div>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
